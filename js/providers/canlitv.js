@@ -22,8 +22,11 @@
   }
   function load() {
     if (chans && Date.now() - at < 30 * 60000) return Promise.resolve(chans);
+    var olu = {};
     return A.sources().then(function (s) {
       if (s.canlitv && s.canlitv.lists && s.canlitv.lists.length) LISTS = s.canlitv.lists;
+      // GitHub'daki görev 6 saatte bir kapalı kanalları işaretler; onlar listede gösterilmez.
+      ((s.canlitv && s.canlitv.olu) || []).forEach(function (u) { olu[u] = 1; });
       return Promise.all(LISTS.map(fetchList));
     }).then(function (texts) {
       var out = [], seen = {};
@@ -36,7 +39,7 @@
             cur = { name: name, logo: (l.match(/tvg-logo="([^"]*)"/) || [])[1] || '', group: g.split(';')[0], abroad: li > 0 };
           } else if (cur && /^https?:\/\//.test(l.trim())) {
             cur.url = l.trim();
-            if (!seen[cur.url]) { seen[cur.url] = 1; cur.id = 'ctv:' + hash(cur.url); out.push(cur); }
+            if (!seen[cur.url] && !olu[cur.url]) { seen[cur.url] = 1; cur.id = 'ctv:' + hash(cur.url); out.push(cur); }
             cur = null;
           }
         });

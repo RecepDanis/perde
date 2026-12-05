@@ -109,7 +109,7 @@
   function start(useNative) {
     destroy();
     var s = cur.stream, h = headersOf(s), hasH = Object.keys(h).length > 0;
-    var url = s.url;
+    var url = cur.alt || s.url;
     if (hasH && A.cfg.proxy) url = A.proxify(s.url, h);
     var isHls = /\.m3u8($|\?|#)/i.test(s.url) || /m3u8|hls/i.test((s.behaviorHints && s.behaviorHints.videoMime) || '') || /\/hls\//i.test(s.url);
     A.$('osd-sub').textContent = (cur.addon ? cur.addon.manifest.name + ' · ' : '') + (s.name || '').replace(/\n/g, ' ') +
@@ -134,6 +134,17 @@
     if (!triedNative && hls) {
       triedNative = true;
       if (cur.resumeAt == null && video.currentTime > 5) cur.resumeAt = video.currentTime;
+      return start(true);
+    }
+    // Vidmody (vixolity): ayrı ses parçalı filmlerde TV oynatıcısı ana listeyi açamıyor (kod 4).
+    // Sesi gömülü olan görüntü listesini doğrudan dene.
+    if (cur.alts == null) {
+      var m = /^(https?:\/\/[^/]*vixolity\.com)\/vs\/(tt\d+)/i.exec(s.url);
+      cur.alts = m ? ['main', 'main_1080', 'main_720', 'main_480'].map(function (q) { return m[1] + '/mm/' + m[2] + '/' + q + '/index-v1-a1.gif'; }) : [];
+    }
+    if (cur.alts.length) {
+      if (cur.resumeAt == null && video.currentTime > 5) cur.resumeAt = video.currentTime;
+      cur.alt = cur.alts.shift(); triedNative = true;
       return start(true);
     }
     msg('<b>Oynatılamadı</b><br>' + A.esc(text) +
@@ -170,7 +181,7 @@
     var r = this.getBoundingClientRect(); if (isFinite(video.duration)) video.currentTime = (e.clientX - r.left) / r.width * video.duration;
   });
   A.$('player').addEventListener('mousemove', showOsd);
-  video.addEventListener('click', function () { toggle(); });
+  video.addEventListener('click', function () { if (!video.controls) toggle(); });
 
   function toggle() { if (video.paused) video.play(); else video.pause(); showOsd(); }
   function seek(d) { if (isFinite(video.duration)) video.currentTime = Math.max(0, Math.min(video.duration - 1, video.currentTime + d)); showOsd(); }
@@ -229,6 +240,30 @@
       el = el.parentNode;
     }
   });
+
+  // ---------- telefon / dokunmatik ----------
+  if (!/Web0S|webOS/i.test(navigator.userAgent) && (window.matchMedia && matchMedia('(pointer: coarse)').matches || window.innerWidth < 760)) {
+    document.documentElement.className += ' mob';
+    video.controls = true; video.setAttribute('playsinline', '');
+    var mb = document.createElement('div'); mb.id = 'mback'; mb.innerHTML = '&#8249;'; document.body.appendChild(mb);
+    var goBack = function () {
+      if (open) { A.stop(); return true; }
+      return A.back();
+    };
+    mb.addEventListener('click', function (e) { e.stopPropagation(); goBack(); });
+    setInterval(function () {
+      var show = open || A.stack.length > 1 || A.$('panel').className.indexOf('hidden') < 0;
+      mb.className = show ? 'show' : '';
+    }, 300);
+    // Telefonun kendi Geri tuşu: siteden çıkmak yerine bir ekran geri gider.
+    if (window.history && history.pushState) {
+      history.pushState({ perde: 1 }, '');
+      window.addEventListener('popstate', function () {
+        if (goBack()) history.pushState({ perde: 1 }, '');
+        else history.back();
+      });
+    }
+  }
 
   // Motor kayıtlıysa açılışta adresleri tazele (PC'nin IP'si değişmiş olabilir), sonra ana sayfa.
   if (A.cfg.motor) A.refreshMotor().then(function () {}, function () {});

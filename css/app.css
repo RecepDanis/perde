@@ -126,3 +126,69 @@ html, body { margin: 0; height: 100%; background: #0d0f14; color: #e8eaf0; font-
 /* Altyazı */
 #osd-cc { color: #9aa1b1; }
 video::cue { font-size: 2.6rem; background: rgba(0,0,0,0.6); color: #fff; }
+
+/* ---------- Telefon / dokunmatik (html.mob) ---------- */
+html.mob { font-size: 2.6vw; }
+@media (min-width: 700px) { html.mob { font-size: 1.15vw; } }
+html.mob body { overflow: hidden; }
+.mob .nav { height: auto; padding: 0.8rem 1.2rem 1.2rem; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; background: #0d0f14; scrollbar-width: none; }
+.mob .nav::-webkit-scrollbar, .mob .hscroll::-webkit-scrollbar { display: none; }
+.mob .brand { font-size: 1.8rem; margin-right: 1.2rem; flex: none; }
+.mob .brand img { width: 2.6rem; height: 2.6rem; }
+.mob .nav .btn { font-size: 1.5rem; padding: 0.8rem 1rem; margin-right: 0.3rem; flex: none; }
+.mob .vscroll { top: 5.2rem; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 3rem; }
+.mob .hero { height: 22rem; top: 5.2rem; }
+.mob .hbg { width: 100%; }
+.mob .hero.logo .hbg { width: 50%; top: 2rem; bottom: 2rem; background-position: 95% 50%; }
+.mob .hfade { background: linear-gradient(0deg, #0d0f14 5%, rgba(13,15,20,0.55) 55%, rgba(13,15,20,0.3)); }
+.mob .hinfo { left: 1.4rem; right: 1.4rem; top: auto; bottom: 1.5rem; width: auto; }
+.mob .hinfo h1 { font-size: 2.6rem; }
+.mob .hmeta { font-size: 1.4rem; }
+.mob .hdesc { display: none; }
+.mob .vscroll.home { top: 27.2rem; }
+.mob .row { margin-bottom: 1.8rem; }
+.mob .row h2 { font-size: 1.8rem; margin: 0 1.4rem 0.6rem; }
+.mob .hscroll { overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 0.4rem 1.4rem; scrollbar-width: none; }
+.mob .card { width: 11rem; margin-right: 1rem; }
+.mob .card .t { font-size: 1.3rem; height: 3.4rem; }
+.mob .card.on { transform: none; }
+.mob .card.on .poster { box-shadow: none; }
+.mob .f.on { box-shadow: none; }
+.mob .btn.on:not(.primary) { background: #23262f; color: #e8eaf0; }
+.mob .nav .btn.on { background: transparent; color: #cfd3dc; }
+.mob .nav .btn.sel { color: #fff; }
+.mob .ep.on, .mob .src.on { background: rgba(35,38,47,0.85); }
+.mob .src.on .sn { color: #fff; } .mob .src.on .st { color: #9aa1b1; }
+.mob .loading, .mob .empty { font-size: 1.5rem; padding: 0.4rem 1.4rem; }
+.mob .page { padding: 1rem 1.4rem; }
+.mob .page h2 { font-size: 2.2rem; }
+.mob .page p.help { font-size: 1.5rem; }
+.mob .inp { width: 100%; margin: 0 0 1rem; font-size: 1.8rem; }
+.mob .btn { font-size: 1.6rem; }
+.mob .addon { flex-wrap: wrap; }
+.mob .addon .an { font-size: 1.6rem; } .mob .addon .au, .mob .addon .ar { font-size: 1.3rem; }
+/* Detay: tek sütun, kaydırılabilir */
+.mob .detail { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 1.6rem 1.4rem 4rem 1.4rem; padding-top: 5rem; }
+.mob .detail-bg { height: 30rem; bottom: auto; background-position: center top; }
+.mob .detail-bg:after { background: linear-gradient(0deg, #0d0f14 0%, rgba(13,15,20,0.4) 100%); }
+.mob .detail h1 { font-size: 2.8rem; margin-top: 8rem; }
+.mob .meta-line { font-size: 1.4rem; }
+.mob .desc { font-size: 1.5rem; max-height: none; }
+.mob .seasons { white-space: nowrap; overflow-x: auto; }
+.mob .seasons .btn { font-size: 1.4rem; }
+.mob .episodes { position: static; overflow: visible; }
+.mob .ep .n { width: 4rem; font-size: 1.5rem; } .mob .ep .et { font-size: 1.5rem; } .mob .ep .ed { font-size: 1.2rem; }
+/* Kaynak paneli tam ekran */
+.mob #panel { width: 100%; padding: 1.6rem 1.4rem; padding-top: 5rem; }
+.mob #panel h2 { font-size: 2.2rem; }
+.mob #panel .sub { font-size: 1.4rem; }
+.mob #panel .list { top: 12rem; left: 1.4rem; right: 1.4rem; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.mob .src .sn { font-size: 1.6rem; } .mob .src .st { font-size: 1.3rem; }
+/* Oynatıcı: tarayıcının kendi denetimleri */
+.mob .osd-bottom { display: none; }
+.mob .osd-top { font-size: 1.8rem; padding: 1.4rem 1.4rem 3rem 6rem; pointer-events: none; }
+.mob #osd { pointer-events: none; }
+.mob #player-msg { font-size: 1.6rem; max-width: 90%; padding: 1.6rem; }
+/* Geri düğmesi */
+#mback { display: none; }
+.mob #mback.show { display: block; position: fixed; top: 1rem; left: 1rem; z-index: 60; width: 4.2rem; height: 4.2rem; border-radius: 50%; background: rgba(13,15,20,0.8); color: #fff; font-size: 2.6rem; line-height: 4rem; text-align: center; cursor: pointer; }

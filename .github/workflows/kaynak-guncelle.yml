@@ -18,12 +18,16 @@ jobs:
           python-version: '3.12'
       - name: Adresleri kontrol et
         run: python tools/kaynak_guncelle.py kaynaklar.json
+      - name: Stremio eklentisini üret
+        run: |
+          pip install -q beautifulsoup4
+          python tools/stremio_yap.py
       - name: Değiştiyse kaydet
         run: |
-          if ! git diff --quiet kaynaklar.json; then
+          git add -A kaynaklar.json stremio
+          if ! git diff --cached --quiet; then
             git config user.name "perde-bot"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add kaynaklar.json
-            git commit -m "Kaynak adresleri otomatik güncellendi"
+            git commit -m "Kaynak adresleri ve Stremio eklentisi otomatik güncellendi"
             git push
           fi

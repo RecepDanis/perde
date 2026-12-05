@@ -22,10 +22,15 @@
 
   function nav(active) {
     function b(label, key, fn) { return '<span class="f btn' + (active === key ? ' sel' : '') + '"' + act(fn) + '>' + label + '</span>'; }
+    // Sekmeler: Geri tuşu her sekmeden ana sayfaya döner, ana sayfadan çıkışa.
+    function tab(screen) { A.stack = screen === A.home ? [] : [A.home]; A.go(screen); }
     return '<div class="nav"><span class="brand"><img src="icon.png" alt=""><b>Perde</b></span>' +
-      b('Ana Sayfa', 'home', function () { A.stack = []; A.go(A.home); }) +
-      b('Ara', 'search', function () { A.go(A.search); }) +
-      b('Eklentiler &amp; Ayarlar', 'settings', function () { A.go(A.settings); }) + '</div>';
+      b('Ana Sayfa', 'home', function () { tab(A.home); }) +
+      b('Filmler', 'movie', function () { tab(A.browseMovie); }) +
+      b('Diziler', 'series', function () { tab(A.browseSeries); }) +
+      b('Canlı TV', 'tv', function () { tab(A.browseTv); }) +
+      b('Ara', 'search', function () { tab(A.search); }) +
+      b('Ayarlar', 'settings', function () { tab(A.settings); }) + '</div>';
   }
 
   function card(m, addon) {
@@ -76,7 +81,7 @@
       if (tok !== A.token) return;
       var h = rowEl.querySelector('.hscroll');
       if (!metas.length) { if (search) rowEl.parentNode.removeChild(rowEl); else h.innerHTML = '<div class="empty">İçerik yok</div>'; return; }
-      h.innerHTML = metas.slice(0, 60).map(function (m) { return card(m, entry.addon); }).join('');
+      h.innerHTML = metas.slice(0, entry.limit || 40).map(function (m) { return card(m, entry.addon); }).join('');
       if (!A.focused || !document.body.contains(A.focused) || (!A.moved && !A.$('main').querySelector('.card.on'))) A.focusFirst('.card');
     }, function (e) {
       if (tok !== A.token) return;
@@ -85,20 +90,70 @@
     });
   }
 
-  function rows(container, list, search) {
+  // Satırlar: arama dışında yalnızca ilk 3 satır hemen yüklenir; diğerleri odak yaklaştıkça (TV'yi yormamak için).
+  var pending = [];
+  function rows(container, list, search, limit) {
     var tok = A.token;
     container.innerHTML = list.map(function (e, i) {
-      return '<div class="row" id="row' + i + '"><h2>' + esc(e.cat.name || e.cat.id) + '<small>' + esc(e.addon.manifest.name) + '</small></h2><div class="hscroll"><div class="loading">Yükleniyor…</div></div></div>';
+      var name = String(e.cat.name || e.cat.id).replace(/^[^·]{2,30} · /, '');
+      return '<div class="row" id="row' + i + '"><h2>' + esc(name) + '<small>' + esc(e.addon.manifest.name) + '</small></h2><div class="hscroll"><div class="loading">Yükleniyor…</div></div></div>';
     }).join('');
-    list.forEach(function (e, i) { fillRow(A.$('row' + i), e, search, tok); });
+    pending = [];
+    list.forEach(function (e, i) {
+      e.limit = limit;
+      if (search || i < 3) fillRow(A.$('row' + i), e, search, tok);
+      else pending[i] = e;
+    });
   }
+  function loadNear(el) {
+    var r = el; while (r && r !== document && !/(^|\s)row(\s|$)/.test(r.className || '')) r = r.parentNode;
+    var n = r && r.id && /^row(\d+)$/.test(r.id) ? +r.id.slice(3) : (r && r !== document ? -1 : null);
+    if (n == null) return;
+    for (var i = 0; i <= n + 2 && i < pending.length; i++) {
+      if (pending[i]) { var e = pending[i]; pending[i] = null; fillRow(A.$('row' + i), e, null, A.token); }
+    }
+  }
+  function screenFocus(el) { homeFocus(el); loadNear(el); }
+  function heroHtml() {
+    return '<div class="hero" id="hero"><div class="hbg" id="hbg"></div><div class="hfade"></div><div class="hinfo">' +
+      '<h1 id="ht"></h1><div class="hmeta" id="hm"></div><div class="hdesc" id="hd"></div></div></div>';
+  }
+
+  // Ana sayfada her kaynaktan yalnızca güncel satırlar gösterilir; geri kalanı sekmelerde.
+  var HOME_CATS = ['diziyou-son-bolumler', 'kfx-yeni-film', 'ps-yeni', 'kfx-yeni-dizi', 'diziyou-son-eklenen', 'ctv-General'];
+  function homeCats() {
+    var all = A.catalogs(false), out = [];
+    HOME_CATS.forEach(function (id) { all.forEach(function (e) { if (e.cat.id === id) out.push(e); }); });
+    A.addons.forEach(function (a) {
+      if (a.local) return;
+      var first = all.filter(function (e) { return e.addon === a; })[0];
+      if (first) out.push(first);
+    });
+    return out;
+  }
+
+  // ---------- Sekmeler: Filmler / Diziler / Canlı TV ----------
+  function browse(type, title) {
+    mount(nav(type) + heroHtml() + '<div class="vscroll home" id="main"><div class="loading">Yükleniyor…</div></div>');
+    A.onFocus = screenFocus;
+    var tok = A.token;
+    A.loadAddons().then(function () {
+      if (tok !== A.token) return;
+      var list = A.catalogs(false).filter(function (e) {
+        return type === 'tv' ? (e.cat.type === 'tv' || e.cat.type === 'channel') : e.cat.type === type;
+      });
+      if (!list.length) { A.$('main').innerHTML = '<div class="page"><p class="help">' + title + ' için kaynak yok.</p></div>'; return; }
+      rows(A.$('main'), list, null, type === 'tv' ? 80 : 40);
+    });
+  }
+  A.browseMovie = function () { browse('movie', 'Film'); };
+  A.browseSeries = function () { browse('series', 'Dizi'); };
+  A.browseTv = function () { browse('tv', 'Canlı TV'); };
 
   // ---------- Ana sayfa ----------
   A.home = function () {
-    mount(nav('home') + '<div class="hero" id="hero"><div class="hbg" id="hbg"></div><div class="hfade"></div><div class="hinfo">' +
-      '<h1 id="ht"></h1><div class="hmeta" id="hm"></div><div class="hdesc" id="hd"></div></div></div>' +
-      '<div class="vscroll home" id="main"><div class="loading">Eklentiler yükleniyor…</div></div>');
-    A.onFocus = homeFocus;
+    mount(nav('home') + heroHtml() + '<div class="vscroll home" id="main"><div class="loading">Eklentiler yükleniyor…</div></div>');
+    A.onFocus = screenFocus;
     var tok = A.token;
     A.loadAddons().then(function () {
       if (tok !== A.token) return;
@@ -136,7 +191,7 @@
           return card({ type: w.meta.type, id: w.meta.id, name: w.meta.name + (ep ? ' · ' + ep : ''), poster: w.meta.poster,
             progress: w.d ? w.t / w.d : 0, description: 'Kaldığın yer: ' + Math.floor(w.t / 60) + '. dakika' + (ep ? ' · ' + ep : '') }, ad);
         }).join('') + '</div></div>' : '') + '<div id="rowsbox"></div>';
-      rows(A.$('rowsbox'), cats, null);
+      rows(A.$('rowsbox'), homeCats(), null, 20);
       if (cont.length) A.focusFirst('.card');
     });
   };
@@ -154,7 +209,7 @@
       if (!lastQuery) return;
       var cats = A.catalogs(true);
       if (!cats.length) { A.$('results').innerHTML = '<div class="empty">Arama destekleyen eklenti yok.</div>'; return; }
-      rows(A.$('results'), cats, lastQuery);
+      rows(A.$('results'), cats, lastQuery, 40);
     }
     if (!A.addons.length) A.loadAddons().then(function () { if (lastQuery) run(); });
     else if (lastQuery) run();

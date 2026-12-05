@@ -120,7 +120,7 @@
   }
 
   // Ana sayfada her kaynaktan yalnızca güncel satırlar gösterilir; geri kalanı sekmelerde.
-  var HOME_CATS = ['diziyou-son-bolumler', 'kfx-yeni-film', 'ps-yeni', 'kfx-yeni-dizi', 'diziyou-son-eklenen', 'ctv-General'];
+  var HOME_CATS = ['diziyou-son-bolumler', 'ps-yerli', 'ps-yeni', 'kfx-yeni-dizi', 'diziyou-son-eklenen', 'ctv-General'];
   function homeCats() {
     var all = A.catalogs(false), out = [];
     HOME_CATS.forEach(function (id) { all.forEach(function (e) { if (e.cat.id === id) out.push(e); }); });

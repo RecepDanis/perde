@@ -6,8 +6,29 @@ html, body { margin: 0; height: 100%; background: #0d0f14; color: #e8eaf0; font-
 #app { position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
 
 /* Üst menü */
-.nav { position: absolute; top: 0; left: 0; right: 0; height: 6rem; display: flex; align-items: center; padding: 0 4rem; background: linear-gradient(#0d0f14, rgba(13,15,20,0.85)); z-index: 5; }
-.brand { font-size: 2rem; font-weight: 700; margin-right: 3rem; color: #fff; }
+.nav { position: absolute; top: 0; left: 0; right: 0; height: 6rem; display: flex; align-items: center; padding: 0 4rem; background: linear-gradient(rgba(13,15,20,0.95), rgba(13,15,20,0)); z-index: 5; }
+.brand { font-size: 2rem; font-weight: 700; margin-right: 3rem; color: #fff; display: flex; align-items: center; }
+.brand img { width: 3rem; height: 3rem; margin-right: 0.8rem; border-radius: 0.6rem; }
+.nav .btn { background: transparent; color: #cfd3dc; }
+.nav .btn.sel { color: #fff; box-shadow: inset 0 -0.25rem 0 #e5383b; border-radius: 0; }
+.nav .btn.on { background: #e8eaf0; color: #0d0f14; border-radius: 0.6rem; box-shadow: none; }
+
+/* Ana sayfa vitrini */
+.hero { position: absolute; top: 0; left: 0; right: 0; height: 30rem; overflow: hidden; }
+.hbg { position: absolute; top: 0; right: 0; width: 72%; bottom: 0; background: #0d0f14 center 20%/cover no-repeat; opacity: 0; transition: opacity .5s; }
+.hbg.in { opacity: 1; }
+.hero.logo .hbg { background-size: contain; background-position: 75% 55%; width: 60%; top: 6rem; bottom: 4rem; }
+.hfade { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(90deg, #0d0f14 30%, rgba(13,15,20,0.85) 45%, rgba(13,15,20,0.2) 75%, rgba(13,15,20,0.1)), linear-gradient(0deg, #0d0f14 2%, rgba(13,15,20,0) 40%); }
+.hinfo { position: absolute; left: 4rem; top: 7.5rem; width: 56rem; }
+.hinfo h1 { font-size: 3.6rem; margin: 0 0 1rem; line-height: 1.1; max-height: 8rem; overflow: hidden; text-shadow: 0 0.2rem 1rem #000; }
+.hmeta { font-size: 1.3rem; color: #cfd3dc; margin-bottom: 1rem; }
+.hmeta i { font-style: normal; color: #e5383b; margin: 0 0.7rem; }
+.hmeta .pill { background: #e5383b; color: #fff; padding: 0.15rem 0.7rem; border-radius: 0.3rem; font-weight: 600; }
+.hdesc { font-size: 1.3rem; line-height: 1.5; color: #b8bdc9; max-height: 5.9rem; overflow: hidden; }
+.vscroll.home { top: 28rem; padding-top: 0.5rem; }
+.card .pb { position: absolute; left: 0.6rem; right: 0.6rem; bottom: 0.6rem; height: 0.4rem; background: rgba(255,255,255,0.3); border-radius: 0.2rem; overflow: hidden; }
+.card .pb i { display: block; height: 100%; background: #e5383b; }
+.card.square .poster { height: 11rem; background-size: 70%; background-color: #1d2029; }
 .brand b { color: #e5383b; }
 .nav .btn { margin-right: 1rem; }
 .vscroll { position: absolute; top: 6rem; left: 0; right: 0; bottom: 0; overflow: hidden; padding: 1rem 0 6rem; }
@@ -29,8 +50,9 @@ html, body { margin: 0; height: 100%; background: #0d0f14; color: #e8eaf0; font-
 .card .poster { width: 11rem; height: 16.5rem; border-radius: 0.6rem; background: #23262f center/cover no-repeat; position: relative; overflow: hidden; }
 .card .poster span { position: absolute; left: 0.6rem; right: 0.6rem; bottom: 0.6rem; font-size: 1.1rem; color: #aab; }
 .card .t { font-size: 1.15rem; margin-top: 0.5rem; height: 2.8rem; overflow: hidden; color: #cfd3dc; }
-.card.on { transform: scale(1.08); box-shadow: none; }
-.card.on .poster { box-shadow: 0 0 0 0.3rem #fff; }
+.card.on { transform: scale(1.1); box-shadow: none; position: relative; z-index: 2; }
+.card.on .poster { box-shadow: 0 0 0 0.3rem #fff, 0 1rem 2.5rem rgba(0,0,0,0.8); }
+.card.on .t { color: #fff; }
 .card.wide { width: 18rem; } .card.wide .poster { width: 18rem; height: 10.1rem; }
 .empty { color: #7d8494; font-size: 1.3rem; padding: 0 4rem; }
 .loading { color: #7d8494; font-size: 1.3rem; padding: 0.6rem 4rem; }
@@ -51,6 +73,7 @@ html, body { margin: 0; height: 100%; background: #0d0f14; color: #e8eaf0; font-
 .ep { display: flex; align-items: center; padding: 0.8rem 1rem; margin-bottom: 0.6rem; border-radius: 0.6rem; background: rgba(35,38,47,0.85); cursor: pointer; max-width: 70rem; }
 .ep .n { width: 5rem; font-size: 1.4rem; color: #e5383b; font-weight: 700; }
 .ep .et { font-size: 1.35rem; flex: 1; }
+.ep .et .wm { color: #e5383b; font-size: 1.1rem; margin-left: .8rem; font-weight: normal; }
 .ep .ed { font-size: 1.1rem; color: #7d8494; }
 .ep.on { background: #e8eaf0; color: #0d0f14; box-shadow: none; }
 

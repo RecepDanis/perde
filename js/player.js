@@ -66,6 +66,41 @@
     showSub(n); A.toast(A.$('osd-cc').textContent); showOsd();
   }
 
+  // ---------- izleme geçmişi (kaldığın yerden devam) ----------
+  var WKEY = 'perde.izleme', lastSave = 0;
+  function wAll() { try { return JSON.parse(localStorage.getItem(WKEY)) || {}; } catch (e) { return {}; } }
+  A.watchGet = function (vid) { return vid ? wAll()[vid] : null; };
+  A.watchList = function () {
+    var all = wAll(), seen = {}, out = [];
+    Object.keys(all).map(function (k) { return all[k]; }).sort(function (a, b) { return b.at - a.at; }).forEach(function (w) {
+      if (!w.meta || seen[w.meta.id]) return; seen[w.meta.id] = 1; if (!w.done) out.push(w);
+    });
+    return out;
+  };
+  A.watchRemove = function (metaId) {
+    var all = wAll(); Object.keys(all).forEach(function (k) { if (all[k].meta && all[k].meta.id === metaId) delete all[k]; });
+    localStorage.setItem(WKEY, JSON.stringify(all));
+  };
+  function saveProgress(force) {
+    if (!cur || !cur.ctx || !cur.ctx.vid || !cur.ctx.meta || cur.ctx.meta.type === 'tv') return;
+    var d = video.duration, t = video.currentTime;
+    if (!isFinite(d) || d < 60 || t < 5 || cur.resumeAt != null) return;
+    if (!force && Date.now() - lastSave < 5000) return;
+    lastSave = Date.now();
+    var all = wAll();
+    all[cur.ctx.vid] = { vid: cur.ctx.vid, t: Math.floor(t), d: Math.floor(d), at: Date.now(), done: t > d * 0.93,
+      title: cur.title, meta: cur.ctx.meta };
+    var keys = Object.keys(all);
+    if (keys.length > 300) keys.sort(function (a, b) { return all[a].at - all[b].at; }).slice(0, keys.length - 300).forEach(function (k) { delete all[k]; });
+    try { localStorage.setItem(WKEY, JSON.stringify(all)); } catch (e) {}
+  }
+  function applyResume() {
+    if (cur && cur.resumeAt != null && isFinite(video.duration) && video.duration > 0) {
+      var t = cur.resumeAt; cur.resumeAt = null;
+      if (t < video.duration - 5) { video.currentTime = t; A.toast('Kaldığın yerden devam: ' + fmt(t) + '  (baştan için ◀ ▼ ile geri sar)', 4000); }
+    }
+  }
+
   function destroy() {
     if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
     video.removeAttribute('src'); try { video.load(); } catch (e) {}
@@ -96,19 +131,28 @@
   }
   function fail(text) {
     var s = cur.stream, hasH = Object.keys(headersOf(s)).length > 0;
-    if (!triedNative && hls) { triedNative = true; return start(true); }
+    if (!triedNative && hls) {
+      triedNative = true;
+      if (cur.resumeAt == null && video.currentTime > 5) cur.resumeAt = video.currentTime;
+      return start(true);
+    }
     msg('<b>Oynatılamadı</b><br>' + A.esc(text) +
       (hasH && !A.cfg.proxy ? '<br><br>Bu kaynak özel HTTP başlıkları istiyor. Ayarlar → PC Motoru bölümünden motora bağlan.' : '') +
       '<br><br>Geri tuşu ile başka kaynak seç.');
   }
 
-  A.play = function (stream, title, addon) {
-    cur = { stream: stream, title: title, addon: addon }; triedNative = false; open = true;
+  A.play = function (stream, title, addon, ctx) {
+    var w = ctx && A.watchGet(ctx.vid);
+    cur = { stream: stream, title: title, addon: addon, ctx: ctx, resumeAt: w && !w.done && w.t > 30 ? w.t : null }; triedNative = false; open = true;
     A.$('player').className = ''; A.$('osd-title').textContent = title;
     showOsd(); start(false);
   };
-  A.stop = function () { destroy(); open = false; msg(''); A.$('player').className = 'hidden'; };
+  A.stop = function () { saveProgress(true); destroy(); open = false; msg(''); A.$('player').className = 'hidden'; };
 
+  video.addEventListener('loadedmetadata', applyResume);
+  video.addEventListener('durationchange', applyResume);
+  video.addEventListener('pause', function () { saveProgress(true); });
+  video.addEventListener('ended', function () { saveProgress(true); });
   video.addEventListener('playing', function () { msg(''); showOsd(); });
   video.addEventListener('waiting', function () { msg('Arabelleğe alınıyor…'); });
   video.addEventListener('error', function () {
@@ -117,6 +161,7 @@
   video.addEventListener('timeupdate', function () {
     if (!video.paused && video.readyState >= 3 && A.$('player-msg').innerHTML.indexOf('…') > 0) msg('');
     var d = video.duration;
+    saveProgress(false);
     A.$('osd-time').textContent = fmt(video.currentTime) + ' / ' + fmt(d);
     A.$('osd-pos').style.width = (isFinite(d) && d ? video.currentTime / d * 100 : 0) + '%';
     try { if (video.buffered.length && d) A.$('osd-buf').style.width = video.buffered.end(video.buffered.length - 1) / d * 100 + '%'; } catch (e) {}
@@ -158,7 +203,12 @@
     else if (k === K.DOWN) A.move('down');
     else if (k === K.ENTER) A.activate(A.focused);
     else if (k === K.BACK || k === K.ESC || k === K.BKSP) {
-      if (!A.back() && k === K.BACK && window.webOS && window.webOS.platformBack) window.webOS.platformBack();
+      // Ana ekranda: ilk Geri uyarır, 2,5 sn içinde ikinci Geri uygulamayı kapatır (yalnızca TV'de).
+      if (!A.back() && k === K.BACK && /Web0S|webOS/i.test(navigator.userAgent)) {
+        if (Date.now() - (A.lastBack || 0) < 2500) {
+          if (window.webOS && window.webOS.platformBack) window.webOS.platformBack(); else window.close();
+        } else { A.lastBack = Date.now(); A.toast('Çıkmak için tekrar Geri’ye basın'); }
+      }
     } else return;
     e.preventDefault();
   });

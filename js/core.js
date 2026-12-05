@@ -162,6 +162,7 @@ var App = window.App = {};
     if (A.focused) A.focused.className = A.focused.className.replace(/\s?\bon\b/g, '');
     A.focused = el; el.className += ' on';
     ensureVisible(el);
+    if (A.onFocus) A.onFocus(el);
   };
   A.focusFirst = function (sel) {
     var root = scope();

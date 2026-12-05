@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perde</title>
+<link rel="stylesheet" href="css/app.css">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon-512.png">
+<meta name="theme-color" content="#0d0f14">
+</head>
+<body>
+<div id="app"></div>
+<div id="panel" class="hidden"></div>
+<div id="player" class="hidden">
+  <video id="video" playsinline></video>
+  <div id="osd">
+    <div class="osd-top"><span id="osd-title"></span><span id="osd-sub"></span></div>
+    <div class="osd-bottom">
+      <div id="osd-bar"><div id="osd-buf"></div><div id="osd-pos"></div></div>
+      <div class="osd-row"><span id="osd-time">0:00 / 0:00</span><span id="osd-cc"></span><span id="osd-hint">OK: Oynat/Duraklat · ◀ ▶: 10 sn · ▲ ▼: 60 sn · Geri: Çık</span></div>
+    </div>
+  </div>
+  <div id="player-msg" class="hidden"></div>
+</div>
+<div id="toast" class="hidden"></div>
+<script src="lib/hls.min.js"></script>
+<script src="js/preset.js"></script>
+<script src="js/core.js"></script>
+<script src="js/providers/diziyou.js"></script>
+<script src="js/screens.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/player.js"></script>
+</body>
+</html>

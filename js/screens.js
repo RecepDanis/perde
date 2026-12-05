@@ -1,0 +1,203 @@
+/* Ekranlar: ana sayfa, arama, detay, kaynak paneli, eklenti/ayar yönetimi. */
+(function (A) {
+  'use strict';
+  var esc = A.esc, act = A.act;
+  A.nav = function (k) { return nav(k); };
+  A.mount = function (h, f) { return mount(h, f); };
+  A.stack = [];
+  A.token = 0;
+
+  function mount(html, focusSel) {
+    A.token++; A.focused = null; A.moved = false;
+    A.$('app').innerHTML = html;
+    A.focusFirst(focusSel);
+  }
+  function show(screen) { A.handlers = []; screen(); } // önce sıfırla, sonra çiz
+  A.go = function (screen) { A.stack.push(screen); show(screen); };
+  A.back = function () {
+    if (A.$('panel').className.indexOf('hidden') < 0) return A.closePanel();
+    if (A.stack.length > 1) { A.stack.pop(); show(A.stack[A.stack.length - 1]); return true; }
+    return false;
+  };
+
+  function nav(active) {
+    function b(label, key, fn) { return '<span class="f btn' + (active === key ? ' sel' : '') + '"' + act(fn) + '>' + label + '</span>'; }
+    return '<div class="nav"><span class="brand"><b>Perde</b></span>' +
+      b('Ana Sayfa', 'home', function () { A.stack = []; A.go(A.home); }) +
+      b('Ara', 'search', function () { A.go(A.search); }) +
+      b('Eklentiler &amp; Ayarlar', 'settings', function () { A.go(A.settings); }) + '</div>';
+  }
+
+  function card(m, addon) {
+    var wide = m.posterShape === 'landscape';
+    var bg = m.poster ? ' style="background-image:url(\'' + esc(m.poster) + '\')"' : '';
+    return '<div class="f card' + (wide ? ' wide' : '') + '"' + act(function () {
+      A.go(function () { A.detail(m.type, m.id, addon, m); });
+    }) + '><div class="poster"' + bg + '>' + (m.poster ? '' : '<span>' + esc(m.name) + '</span>') +
+      '</div><div class="t">' + esc(m.name) + '</div></div>';
+  }
+
+  function fillRow(rowEl, entry, search, tok) {
+    A.fetchCatalog(entry.addon, entry.cat, search).then(function (metas) {
+      if (tok !== A.token) return;
+      var h = rowEl.querySelector('.hscroll');
+      if (!metas.length) { if (search) rowEl.parentNode.removeChild(rowEl); else h.innerHTML = '<div class="empty">İçerik yok</div>'; return; }
+      h.innerHTML = metas.slice(0, 60).map(function (m) { return card(m, entry.addon); }).join('');
+      if (!A.focused || !document.body.contains(A.focused) || (!A.moved && !A.$('main').querySelector('.card.on'))) A.focusFirst('.card');
+    }, function (e) {
+      if (tok !== A.token) return;
+      if (search) { rowEl.parentNode.removeChild(rowEl); return; }
+      rowEl.querySelector('.hscroll').innerHTML = '<div class="empty">Hata: ' + esc(e.message) + '</div>';
+    });
+  }
+
+  function rows(container, list, search) {
+    var tok = A.token;
+    container.innerHTML = list.map(function (e, i) {
+      return '<div class="row" id="row' + i + '"><h2>' + esc(e.cat.name || e.cat.id) + '<small>' + esc(e.addon.manifest.name) +
+        ' · ' + esc(e.cat.type) + '</small></h2><div class="hscroll"><div class="loading">Yükleniyor…</div></div></div>';
+    }).join('');
+    list.forEach(function (e, i) { fillRow(A.$('row' + i), e, search, tok); });
+  }
+
+  // ---------- Ana sayfa ----------
+  A.home = function () {
+    mount(nav('home') + '<div class="vscroll" id="main"><div class="loading">Eklentiler yükleniyor…</div></div>');
+    var tok = A.token;
+    A.loadAddons().then(function () {
+      if (tok !== A.token) return;
+      var main = A.$('main');
+      if (!A.addons.length) {
+        main.innerHTML = '<div class="page"><h2>Hoş geldin!</h2><p class="help">Henüz içerik kaynağı yok. ' +
+          'Eklentiler &amp; Ayarlar ekranında <b>+ TurkSinema</b> gibi bir depo ekle. CloudStream depoları PC’deki ' +
+          '<b>Perde Motoru</b> ile çalışır; uygulama motoru ağda kendisi bulur.</p>' +
+          '<span class="f btn primary"' + act(function () { A.go(A.settings); }) + '>Eklenti ekle</span></div>';
+        return A.focusFirst('.page .f');
+      }
+      var cats = A.catalogs(false);
+      var errs = A.addons.filter(function (a) { return a.error; });
+      if (!cats.length) {
+        var motorDown = errs.some(function (a) { return a.url === A.cfg.motorAddon; });
+        var motorEmpty = !motorDown && A.cfg.motorAddon && A.cfg.addons.length === 1;
+        if (motorDown || motorEmpty) {
+          main.innerHTML = '<div class="page"><h2>' + (motorDown ? 'PC motoruna ulaşılamıyor' : 'Motorda kurulu eklenti yok') + '</h2><p class="help">' +
+            (motorDown ? 'PC açık mı? Perde Motoru çalışıyor mu? PC’nin IP adresi değiştiyse Ayarlar’dan motoru yeniden bul.'
+              : 'Ayarlar ekranında bir depo ekle (ör. <b>+ TurkSinema</b>); motor eklentileri kendisi kurar.') + '</p>' +
+            '<span class="f btn primary"' + act(function () { A.stack = []; A.go(A.home); }) + '>Tekrar dene</span>&nbsp;' +
+            '<span class="f btn"' + act(function () { A.go(A.settings); }) + '>Ayarlar</span></div>';
+          return A.focusFirst('.page .f');
+        }
+        main.innerHTML = '<div class="page"><p class="help">Katalog bulunamadı.' +
+          (errs.length ? ' Bağlanamayan eklenti: ' + errs.map(function (a) { return esc(a.url) + ' (' + esc(a.error) + ')'; }).join(', ') : '') + '</p></div>';
+        return;
+      }
+      if (errs.length) A.toast(errs.length + ' eklentiye bağlanılamadı', 4000);
+      rows(main, cats, null);
+    });
+  };
+
+  // ---------- Arama ----------
+  var lastQuery = '';
+  A.search = function () {
+    mount(nav('search') + '<div class="vscroll" id="main"><div class="page"><div class="formrow">' +
+      '<input class="f inp" id="q" placeholder="Film / dizi ara…" value="' + esc(lastQuery) + '">' +
+      '<span class="f btn primary"' + act(run) + '>Ara</span></div></div><div id="results"></div></div>', '#q');
+    var q = A.$('q');
+    q.onkeydown = function (e) { if (e.keyCode === 13) { e.stopPropagation(); e.preventDefault(); q.blur(); run(); } };
+    function run() {
+      lastQuery = q.value.trim();
+      if (!lastQuery) return;
+      var cats = A.catalogs(true);
+      if (!cats.length) { A.$('results').innerHTML = '<div class="empty">Arama destekleyen eklenti yok.</div>'; return; }
+      rows(A.$('results'), cats, lastQuery);
+    }
+    if (!A.addons.length) A.loadAddons().then(function () { if (lastQuery) run(); });
+    else if (lastQuery) run();
+  };
+
+  // ---------- Detay ----------
+  A.detail = function (type, id, addon, preview) {
+    var m = preview || { name: '' };
+    mount('<div class="detail-bg" id="dbg"></div><div class="detail" id="det"><h1>' + esc(m.name) + '</h1><div class="loading">Detay yükleniyor…</div></div>');
+    var tok = A.token;
+    A.fetchMeta(type, id, addon).then(function (meta) { if (tok === A.token) drawDetail(type, meta); },
+      function () { if (tok === A.token) drawDetail(type, { id: id, type: type, name: m.name, poster: m.poster, description: m.description }); });
+  };
+
+  var selSeason = {};
+  function drawDetail(type, meta) {
+    A.handlers = []; A.focused = null;
+    if (meta.background || meta.poster) A.$('dbg').style.backgroundImage = "url('" + (meta.background || meta.poster).replace(/'/g, '%27') + "')";
+    var info = [meta.releaseInfo || meta.year, meta.runtime, (meta.genres || meta.genre || []).slice(0, 4).join(', '),
+      meta.imdbRating ? 'IMDb ' + meta.imdbRating : ''].filter(Boolean).join('  ·  ');
+    var videos = (meta.videos || []).filter(function (v) { return v.id; });
+    var html = '<h1>' + esc(meta.name) + '</h1><div class="meta-line">' + esc(info) + '</div>' +
+      '<div class="desc">' + esc(meta.description || '') + '</div><div class="actions">';
+    if (!videos.length || type === 'movie') {
+      html += '<span class="f btn primary"' + act(function () { A.openStreams(type, videos.length === 1 ? videos[0].id : meta.id, meta.name); }) + '>▶ Kaynakları Getir</span>';
+    }
+    html += '<span class="f btn"' + act(A.back) + '>Geri</span></div>';
+    var seasons = [];
+    if (videos.length > 1 || (videos.length && type !== 'movie')) {
+      videos.forEach(function (v) { var s = v.season == null ? 0 : v.season; if (seasons.indexOf(s) < 0) seasons.push(s); });
+      seasons.sort(function (a, b) { return (a === 0) - (b === 0) || a - b; });
+      var cur = selSeason[meta.id] != null && seasons.indexOf(selSeason[meta.id]) >= 0 ? selSeason[meta.id] : seasons[0];
+      selSeason[meta.id] = cur;
+      if (seasons.length > 1) {
+        html += '<div class="seasons">' + seasons.map(function (s) {
+          return '<span class="f btn' + (s === cur ? ' sel' : '') + '"' + act(function () { selSeason[meta.id] = s; drawDetail(type, meta); A.focusFirst('.seasons .sel'); }) +
+            '>' + (s === 0 ? 'Özel' : s + '. Sezon') + '</span>';
+        }).join('') + '</div>';
+      }
+      html += '<div class="episodes">' + videos.filter(function (v) { return (v.season == null ? 0 : v.season) === cur; }).map(function (v, i) {
+        var title = v.title || v.name || ('Bölüm ' + (v.episode || v.number || i + 1));
+        return '<div class="f ep"' + act(function () { A.openStreams(type, v.id, meta.name + ' — ' + title); }) + '><span class="n">' +
+          esc(v.episode != null ? v.episode : (v.number != null ? v.number : i + 1)) + '</span><span class="et">' + esc(title) +
+          '</span><span class="ed">' + esc(/^\d{4}-\d\d-\d\dT/.test(v.released || '') ? v.released.slice(0, 10) : (v.released || '')) + '</span></div>';
+      }).join('') + '</div>';
+    }
+    A.$('det').innerHTML = html;
+    A.focusFirst(videos.length > 1 ? '.ep' : '.actions .f');
+  }
+
+  // ---------- Kaynak paneli ----------
+  A.closePanel = function () {
+    A.panelToken = (A.panelToken || 0) + 1; A.$('panel').className = 'hidden'; A.$('panel').innerHTML = '';
+    A.focused = null; A.focusFirst(A.lastFocusSel);
+    if (A.lastFocusEl && document.body.contains(A.lastFocusEl)) A.focus(A.lastFocusEl);
+    return true;
+  };
+  A.openStreams = function (type, id, title) {
+    A.lastFocusEl = A.focused;
+    var p = A.$('panel'); p.className = '';
+    p.innerHTML = '<h2>Kaynaklar</h2><div class="sub" id="psub">' + esc(title) + ' · aranıyor…</div><div class="list" id="plist"></div>';
+    var tok = ++A.panelToken || (A.panelToken = 1), count = 0, done = 0;
+    var listEl = A.$('plist');
+    A.fetchStreams(type, id, function (addon, streams, err) {
+      if (tok !== A.panelToken) return;
+      done++;
+      streams.forEach(function (s) {
+        count++;
+        var playable = !!s.url;
+        var name = s.name || addon.manifest.name, desc = s.title || s.description || '';
+        var div = document.createElement('div');
+        div.className = 'f src' + (playable ? '' : ' disabled');
+        div.setAttribute('data-a', A.handlers.length);
+        A.handlers.push(function () {
+          if (!playable) return A.toast(s.infoHash ? 'Torrent kaynakları desteklenmiyor' : 'Bu kaynak oynatılamıyor');
+          A.play(s, title, addon);
+        });
+        div.innerHTML = '<div class="sn">' + (s.behaviorHints && s.behaviorHints.notWebReady ? '<span class="tag">!</span>' : '') + esc(name) +
+          '</div>' + (desc ? '<div class="st">' + esc(desc) + '</div>' : '');
+        listEl.appendChild(div);
+      });
+      if (count && (!A.focused || !p.contains(A.focused))) A.focusFirst('.src');
+      A.$('psub').textContent = title + ' · ' + count + ' kaynak' + (err ? '' : '');
+    }).then(function (n) {
+      if (tok !== A.panelToken) return;
+      if (!n) A.$('psub').textContent = 'Bu içerik için kaynak sağlayan eklenti yok.';
+      else if (!count) A.$('psub').textContent = title + ' · kaynak bulunamadı';
+    });
+  };
+
+})(App);

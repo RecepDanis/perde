@@ -1,0 +1,105 @@
+/* 1920x1080 TV tasarımı; rem = 16px @1920 genişlik */
+html { font-size: 0.8333vw; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #0d0f14; color: #e8eaf0; font-family: "LG Smart UI", "Segoe UI", Roboto, Arial, sans-serif; overflow: hidden; }
+.hidden { display: none !important; }
+#app { position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
+
+/* Üst menü */
+.nav { position: absolute; top: 0; left: 0; right: 0; height: 6rem; display: flex; align-items: center; padding: 0 4rem; background: linear-gradient(#0d0f14, rgba(13,15,20,0.85)); z-index: 5; }
+.brand { font-size: 2rem; font-weight: 700; margin-right: 3rem; color: #fff; }
+.brand b { color: #e5383b; }
+.nav .btn { margin-right: 1rem; }
+.vscroll { position: absolute; top: 6rem; left: 0; right: 0; bottom: 0; overflow: hidden; padding: 1rem 0 6rem; }
+
+/* Odak */
+.f { outline: none; transition: transform .12s, box-shadow .12s, background .12s; }
+.f.on { box-shadow: 0 0 0 0.3rem #fff; }
+.btn { display: inline-block; padding: 0.8rem 1.8rem; border-radius: 0.6rem; background: #23262f; color: #e8eaf0; font-size: 1.4rem; cursor: pointer; white-space: nowrap; }
+.btn.on { background: #e8eaf0; color: #0d0f14; box-shadow: none; }
+.btn.primary { background: #e5383b; color: #fff; }
+.btn.primary.on { background: #fff; color: #e5383b; }
+
+/* Satırlar */
+.row { margin: 0 0 2.4rem; }
+.row h2 { font-size: 1.7rem; font-weight: 600; margin: 0 4rem 1rem; color: #cfd3dc; }
+.row h2 small { font-size: 1.1rem; color: #7d8494; font-weight: 400; margin-left: 1rem; }
+.hscroll { overflow: hidden; white-space: nowrap; padding: 0.6rem 4rem; }
+.card { display: inline-block; vertical-align: top; width: 11rem; margin-right: 1.4rem; cursor: pointer; white-space: normal; border-radius: 0.6rem; }
+.card .poster { width: 11rem; height: 16.5rem; border-radius: 0.6rem; background: #23262f center/cover no-repeat; position: relative; overflow: hidden; }
+.card .poster span { position: absolute; left: 0.6rem; right: 0.6rem; bottom: 0.6rem; font-size: 1.1rem; color: #aab; }
+.card .t { font-size: 1.15rem; margin-top: 0.5rem; height: 2.8rem; overflow: hidden; color: #cfd3dc; }
+.card.on { transform: scale(1.08); box-shadow: none; }
+.card.on .poster { box-shadow: 0 0 0 0.3rem #fff; }
+.card.wide { width: 18rem; } .card.wide .poster { width: 18rem; height: 10.1rem; }
+.empty { color: #7d8494; font-size: 1.3rem; padding: 0 4rem; }
+.loading { color: #7d8494; font-size: 1.3rem; padding: 0.6rem 4rem; }
+
+/* Detay */
+.detail-bg { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: #0d0f14 center/cover no-repeat; }
+.detail-bg:after { content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(90deg, #0d0f14 35%, rgba(13,15,20,0.75) 65%, rgba(13,15,20,0.4)); }
+.detail { position: absolute; top: 0; left: 0; right: 0; bottom: 0; padding: 5rem 4rem 2rem; overflow: hidden; }
+.detail h1 { font-size: 3.4rem; margin: 0 0 1rem; max-width: 60rem; }
+.meta-line { font-size: 1.3rem; color: #aab; margin-bottom: 1.2rem; }
+.desc { font-size: 1.35rem; line-height: 1.5; max-width: 58rem; max-height: 8.2rem; overflow: hidden; color: #cfd3dc; margin-bottom: 1.6rem; }
+.actions { margin-bottom: 1.6rem; }
+.actions .btn { margin-right: 1rem; margin-bottom: 0.6rem; }
+.seasons { margin-bottom: 1rem; }
+.seasons .btn { margin: 0 0.6rem 0.6rem 0; font-size: 1.2rem; padding: 0.5rem 1.2rem; }
+.seasons .btn.sel { background: #e5383b; color: #fff; }
+.episodes { position: absolute; left: 4rem; right: 4rem; bottom: 2rem; top: 33rem; overflow: hidden; }
+.ep { display: flex; align-items: center; padding: 0.8rem 1rem; margin-bottom: 0.6rem; border-radius: 0.6rem; background: rgba(35,38,47,0.85); cursor: pointer; max-width: 70rem; }
+.ep .n { width: 5rem; font-size: 1.4rem; color: #e5383b; font-weight: 700; }
+.ep .et { font-size: 1.35rem; flex: 1; }
+.ep .ed { font-size: 1.1rem; color: #7d8494; }
+.ep.on { background: #e8eaf0; color: #0d0f14; box-shadow: none; }
+
+/* Sağ panel (kaynaklar) */
+#panel { position: absolute; top: 0; right: 0; bottom: 0; width: 46rem; background: rgba(13,15,20,0.97); box-shadow: -1rem 0 3rem #000; z-index: 20; padding: 3rem 2.4rem; }
+#panel h2 { margin: 0 0 0.4rem; font-size: 2rem; }
+#panel .sub { color: #7d8494; font-size: 1.2rem; margin-bottom: 1.4rem; }
+#panel .list { position: absolute; top: 9rem; left: 2.4rem; right: 2.4rem; bottom: 2rem; overflow: hidden; }
+.src { padding: 1rem 1.2rem; border-radius: 0.6rem; background: #1a1d25; margin-bottom: 0.7rem; cursor: pointer; }
+.src .sn { font-size: 1.3rem; font-weight: 600; color: #fff; white-space: pre-line; }
+.src .st { font-size: 1.1rem; color: #9aa1b1; margin-top: 0.3rem; white-space: pre-line; max-height: 4.4rem; overflow: hidden; }
+.src.on { background: #e8eaf0; box-shadow: none; } .src.on .sn, .src.on .st { color: #0d0f14; }
+.src.disabled { opacity: 0.45; }
+.tag { display: inline-block; font-size: 0.95rem; padding: 0.1rem 0.6rem; border-radius: 0.3rem; background: #e5383b; color: #fff; margin-right: 0.5rem; }
+
+/* Ayarlar / arama */
+.page { padding: 1rem 4rem; }
+.page h2 { font-size: 2rem; margin: 1rem 0 1rem; }
+.page p.help { color: #9aa1b1; font-size: 1.2rem; max-width: 80rem; line-height: 1.5; }
+.inp { width: 60rem; max-width: 100%; font-size: 1.5rem; padding: 0.9rem 1.2rem; border-radius: 0.6rem; border: 0.15rem solid #343846; background: #1a1d25; color: #fff; margin-right: 1rem; }
+.inp.on { border-color: #fff; box-shadow: none; }
+.formrow { display: flex; align-items: center; margin-bottom: 1.2rem; flex-wrap: wrap; }
+.addon { display: flex; align-items: center; background: #1a1d25; border-radius: 0.6rem; padding: 1rem 1.4rem; margin-bottom: 0.8rem; max-width: 100rem; }
+.addon img { width: 4rem; height: 4rem; border-radius: 0.5rem; margin-right: 1.4rem; object-fit: cover; background: #23262f; }
+.addon .ai { flex: 1; min-width: 0; }
+.addon .an { font-size: 1.4rem; font-weight: 600; }
+.addon .au { font-size: 1.05rem; color: #7d8494; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.addon .ar { font-size: 1.05rem; color: #9aa1b1; }
+.addon .err { color: #ff6b6b; }
+.addon .btn { margin-left: 0.8rem; }
+
+/* Oynatıcı */
+#player { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: #000; z-index: 50; }
+#video { width: 100%; height: 100%; background: #000; }
+#osd { position: absolute; top: 0; left: 0; right: 0; bottom: 0; transition: opacity .3s; }
+#osd.fade { opacity: 0; }
+.osd-top { position: absolute; top: 0; left: 0; right: 0; padding: 2.5rem 4rem 5rem; background: linear-gradient(rgba(0,0,0,0.8), transparent); font-size: 2rem; }
+#osd-sub { display: block; font-size: 1.2rem; color: #aab; margin-top: 0.4rem; }
+.osd-bottom { position: absolute; bottom: 0; left: 0; right: 0; padding: 5rem 4rem 2.5rem; background: linear-gradient(transparent, rgba(0,0,0,0.85)); }
+#osd-bar { position: relative; height: 0.5rem; background: rgba(255,255,255,0.2); border-radius: 0.3rem; overflow: hidden; cursor: pointer; }
+#osd-buf { position: absolute; top: 0; left: 0; bottom: 0; background: rgba(255,255,255,0.35); width: 0; }
+#osd-pos { position: absolute; top: 0; left: 0; bottom: 0; background: #e5383b; width: 0; }
+.osd-row { display: flex; justify-content: space-between; margin-top: 1rem; font-size: 1.3rem; color: #cfd3dc; }
+#player-msg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(13,15,20,0.92); padding: 2rem 3rem; border-radius: 0.8rem; font-size: 1.5rem; max-width: 70rem; text-align: center; line-height: 1.5; }
+
+#toast { position: absolute; bottom: 3rem; left: 50%; transform: translateX(-50%); background: #23262f; padding: 1rem 2rem; border-radius: 0.6rem; font-size: 1.3rem; z-index: 100; box-shadow: 0 0.5rem 2rem #000; }
+
+.help.err { color: #ffb4b4; }
+
+/* Altyazı */
+#osd-cc { color: #9aa1b1; }
+video::cue { font-size: 2.6rem; background: rgba(0,0,0,0.6); color: #fff; }

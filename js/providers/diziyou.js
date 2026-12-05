@@ -6,6 +6,14 @@
   var KEY = 'tstv.diziyou.base';
   var base = localStorage.getItem(KEY) || 'https://www.diziyou.love';
   var cache = {};
+  // Güncel adres: GitHub'daki kaynaklar.json (otomatik güncellenir). Kayıtlı eski adresler yeni alana çevrilir.
+  function ready() {
+    return A.sources().then(function (c) {
+      var b = c.diziyou && c.diziyou.base;
+      if (b && !ready.done) { base = b.replace(/\/+$/, ''); ready.done = true; }
+    });
+  }
+  function rehost(u) { return u.replace(/^https?:\/\/(www\.)?diziyou\.[a-z]+/i, base); }
 
   function abs(u) {
     if (!u) return '';
@@ -69,6 +77,9 @@
   ];
 
   function catalog(type, id, search) {
+    return ready().then(function () { return catalog2(type, id, search); });
+  }
+  function catalog2(type, id, search) {
     if (id === 'diziyou-ara') {
       if (!search) return Promise.resolve([]);
       return page(base + '/?s=' + encodeURIComponent(search), 5 * 60000).then(function (doc) {
@@ -98,8 +109,7 @@
     return '';
   }
   function meta(type, id) {
-    var url = id.replace(/^dzy:s:/, '');
-    return page(url).then(function (doc) {
+    return ready().then(function () { return page(rehost(id.replace(/^dzy:s:/, ''))); }).then(function (doc) {
       var desc = doc.querySelector('div.diziyou_desc'), d = '';
       if (desc) for (var c = desc.firstChild; c; c = c.nextSibling) if (c.nodeType === 3) d += c.textContent;
       var poster = abs(attr(doc.querySelector('div.category_image img'), 'src'));
@@ -125,8 +135,7 @@
 
   // ---------- video ----------
   function streams(type, id) {
-    var url = id.replace(/^dzy:e:/, '');
-    return page(url, 60000).then(function (doc) {
+    return ready().then(function () { return page(rehost(id.replace(/^dzy:e:/, '')), 60000); }).then(function (doc) {
       var src = attr(doc.querySelector('iframe#diziyouPlayer'), 'src');
       var item = (src.match(/\/([^\/]+)\.html/) || [])[1];
       if (!item) throw new Error('Bu bölümde oynatıcı bulunamadı');

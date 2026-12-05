@@ -31,7 +31,9 @@
   function load() {
     if (films && Date.now() - at < 60 * 60000) return Promise.resolve(films);
     if (loading) return loading;
-    loading = new Promise(function (res, rej) {
+    loading = A.sources().then(function (s) {
+      if (s.powersinema && s.powersinema.list) LIST = s.powersinema.list;
+    }).then(function () { return new Promise(function (res, rej) {
       var x = new XMLHttpRequest();
       x.open('GET', LIST, true); x.timeout = 40000;
       x.onload = function () {
@@ -58,7 +60,7 @@
       };
       x.onerror = x.ontimeout = function () { loading = null; rej(new Error('PowerSinema listesine ulaşılamadı')); };
       x.send();
-    });
+    }); });
     return loading;
   }
   function card(f) { return { id: f.id, type: 'movie', name: f.name, poster: f.poster, releaseInfo: f.year }; }

@@ -64,6 +64,13 @@ var App = window.App = {};
   // Yerleşik kaynaklar (js/providers/*.js): TV'nin içinde çalışır, PC/sunucu gerekmez.
   // {url, manifest, catalog(type,id,search), meta(type,id), stream(type,id)} -> Promise
   A.localAddons = [];
+  // Kaynak adresleri (siteler taşınınca GitHub'daki görev bu dosyayı kendisi günceller).
+  A.SRC_URL = 'https://recepdanis.github.io/perde/kaynaklar.json';
+  A.sources = function () {
+    if (!A._srcP) A._srcP = A.getJSON(A.SRC_URL + '?t=' + Math.floor(Date.now() / 3600000), 8000)
+      .then(function (c) { return c || {}; }, function () { return {}; });
+    return A._srcP;
+  };
   A.registerLocal = function (p) { p.local = true; p.base = p.url; p.error = null; A.localAddons.push(p); };
   A.loadAddons = function () {
     return Promise.all(A.cfg.addons.map(function (url) {

@@ -1,0 +1,12 @@
+{
+  "diziyou": {
+    "base": "https://www.diziyou.love"
+  },
+  "konflix": {
+    "api": "https://flcxx.diz2.site"
+  },
+  "powersinema": {
+    "list": "https://raw.githubusercontent.com/GitLatte/patr0n/site/lists/power-sinema.m3u"
+  },
+  "guncelleme": "2026-12-05 16:35 UTC"
+}

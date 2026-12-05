@@ -10,7 +10,10 @@
   function get(path, ttl) {
     var c = cache[path];
     if (c && Date.now() - c.t < (ttl || 10 * 60000)) return Promise.resolve(c.v);
-    return A.getJSON(API + path, 25000).then(function (v) { cache[path] = { t: Date.now(), v: v }; return v; });
+    return A.sources().then(function (s) {
+      if (s.konflix && s.konflix.api) API = s.konflix.api.replace(/\/+$/, '') + '/api';
+      return A.getJSON(API + path, 25000);
+    }).then(function (v) { cache[path] = { t: Date.now(), v: v }; return v; });
   }
   function img(p) { return p && p !== 'null' ? (/^https?:/.test(p) ? p : 'https://image.tmdb.org/t/p/w500' + p) : ''; }
   function card(x, forceType) {

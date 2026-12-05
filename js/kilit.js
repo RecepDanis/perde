@@ -2,7 +2,7 @@
    Bir kez doğru girilen cihaz şifreyi hatırlar. Şifre değişince tüm cihazlar yeniden sorar.
    Ayar: sifre-belirle.ps1 ile yapılır. hash boşsa kilit kapalıdır.
    Not: Statik sitede bu, sıradan ziyaretçiyi durduran bir kapıdır; gerçek bir sunucu kimlik doğrulaması değildir. */
-window.PERDE_KILIT = { salt: '', hash: '', iter: 150000 };
+window.PERDE_KILIT = { salt: 'c5fe3150d5c015745f9d462bd6177e93', hash: '6e85381704490ad863e8dde6be5c42b251fda477953e37c8f2e2498b88d404e6', iter: 150000 };
 
 (function () {
   'use strict';

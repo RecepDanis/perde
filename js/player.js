@@ -140,7 +140,7 @@
     // Sesi gömülü olan görüntü listesini doğrudan dene.
     if (cur.alts == null) {
       var m = /^(https?:\/\/[^/]*vixolity\.com)\/vs\/(tt\d+)/i.exec(s.url);
-      cur.alts = m ? ['main', 'main_1080', 'main_720', 'main_480'].map(function (q) { return m[1] + '/mm/' + m[2] + '/' + q + '/index-v1-a1.gif'; }) : [];
+      cur.alts = m ? (/\/vs\/tt\d+$/i.test(s.url) ? [s.url + '/'] : []).concat(['main', 'main_1080', 'main_720', 'main_480'].map(function (q) { return m[1] + '/mm/' + m[2] + '/' + q + '/index-v1-a1.gif'; })) : [];
     }
     if (cur.alts.length) {
       if (cur.resumeAt == null && video.currentTime > 5) cur.resumeAt = video.currentTime;

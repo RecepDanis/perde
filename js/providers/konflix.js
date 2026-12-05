@@ -73,6 +73,8 @@
     var out = [];
     (list || []).forEach(function (v) {
       var u = v.link || '';
+      // Vidmody: TV oynatıcısı adresin '/' ile bitmesini istiyor (PowerSinema'daki biçim).
+      u = u.replace(/(vixolity\.com\/vs\/tt\d+)$/i, '$1/');
       if (!/^https?:\/\//.test(u) || /youtube\.com|youtu\.be|ok\.ru|vidmoly|molystream|drive\.google/i.test(u)) return;
       var direct = /\.(m3u8|mp4)(\?|$)/i.test(u) || /vixolity\.com\/vs\//i.test(u) || /\/proxy(-new)?\.php\//i.test(u) || /\/play\.m3u8/i.test(u);
       if (!direct) return;

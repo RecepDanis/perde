@@ -367,6 +367,7 @@ def diziyou():
             return None
         write('meta/series/%s.json' % sid, {'meta': {
             'id': sid, 'type': 'series', 'name': txt(d.find('h1')), 'poster': poster, 'background': poster,
+            'releaseInfo': year, 'imdb_id': tt,
             'description': description, 'genres': [txt(g) for g in d.select('div.genres a')], 'videos': videos}})
         return sid
 
@@ -377,6 +378,35 @@ def diziyou():
     for cid, name, items in lists:
         catalog('series', 'pd-' + cid, name, [{'id': done[h], 'type': 'series', 'name': n, 'poster': p}
                                               for h, n, p in items if done.get(h)])
+
+
+def diziyou_kayitli():
+    """DiziYou sunucuyu engellediğinde (GitHub'dan 403): önceden üretilmiş dizi ve bölüm dosyalarından
+    IMDb eşleşmesi yapılır; DiziYou'ya hiç gidilmez. Yeni bölümler yalnızca siteye erişilebilen yerde eklenir."""
+    print('DiziYou (kayıtlı dosyalardan)')
+    d = os.path.join(OUT, 'meta', 'series')
+    n = 0
+    for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        if not f.startswith('pddzy-'):
+            continue
+        try:
+            meta = json.load(open(os.path.join(d, f), encoding='utf-8'))['meta']
+        except Exception:
+            continue
+        tt = meta.get('imdb_id') or find_tt('series', [meta.get('name')], meta.get('releaseInfo') or '')
+        for v in meta.get('videos') or []:
+            try:
+                st = json.load(open(os.path.join(OUT, 'stream', 'series', v['id'] + '.json'), encoding='utf-8'))['streams']
+            except Exception:
+                continue
+            add_ep(tt, v.get('season'), v.get('episode'), st)
+        n += 1
+    print('  dizi:', n)
+    # Kataloglar (son bölümler vb.) manifest'te kalsın.
+    for cid, name in [('dzy-son-bolumler', 'DiziYou · Son Bölümler'), ('dzy-son-eklenen', 'DiziYou · Son Eklenen Diziler'),
+                      ('dzy-efsane', 'DiziYou · Efsane Diziler')]:
+        if exists('catalog/series/pd-%s.json' % cid):
+            CATALOGS.append({'type': 'series', 'id': 'pd-' + cid, 'name': name})
 
 
 # ---------------- Canlı TV ----------------
@@ -430,6 +460,8 @@ def main():
             fn()
         except Exception as e:
             print(name, 'üretilemedi:', e)
+            if name == 'diziyou':
+                diziyou_kayitli()
     print('tt yayın dosyası:', len(TT_STREAMS))
     print('tt bölüm dosyası:', len(TT_EP))
     for k, st in TT_EP.items():

@@ -48,7 +48,7 @@
     return A.getJSON('https://recepdanis.github.io/perde/stremio/catalog/' + STATIC[id] + '.json?t=' + Math.floor(Date.now() / 3600000), 10000)
       .then(function (r) {
         var l = ((r && r.metas) || []).map(function (m) {
-          return { id: m.id.replace(/^pdkfxs/, 'kfx:s:').replace(/^pdkfxm/, 'kfx:m:'), type: c.type, name: m.name, poster: m.poster, releaseInfo: m.releaseInfo };
+          return { id: (m.perde_id || m.id).replace(/^pdkfxs/, 'kfx:s:').replace(/^pdkfxm/, 'kfx:m:'), type: c.type, name: m.name, poster: m.poster, releaseInfo: m.releaseInfo };
         });
         return l.length ? l : api();
       }, api);

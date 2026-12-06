@@ -105,10 +105,32 @@ def add_ep(tt, season, episode, streams):
         TT_EP.setdefault('%s:%s:%s' % (tt, season, episode), []).extend(streams)
 
 
+def has_tt(type_, tt):
+    if not tt:
+        return False
+    if type_ == 'movie':
+        return tt in TT_STREAMS
+    return any(k.startswith(tt + ':') for k in TT_EP)
+
+
+def tt_ids(type_, metas):
+    """IMDb ile eşleşen ve yayını olan öğelerde katalog kimliği tt olur: Stremio sayfayı kendi bilgisiyle açar,
+    yüklü bütün eklentiler (CNCVerse vb.) kaynak verir. Perde'nin kendi kimliği perde_id'de kalır (web uygulaması okur)."""
+    out = []
+    for m in metas:
+        m = dict(m)
+        tt = m.pop('_tt', '')
+        if has_tt(type_, tt):
+            m['perde_id'], m['id'] = m['id'], tt
+        out.append(m)
+    return out
+
+
 def catalog(type_, cid, name, metas):
     if not metas:
         print('  boş katalog atlandı:', cid)
         return
+    metas = tt_ids(type_, metas)
     CATALOGS.append({'type': type_, 'id': cid, 'name': name})
     write('catalog/%s/%s.json' % (type_, cid), {'metas': metas})
 
@@ -222,7 +244,7 @@ def konflix():
         if tt:
             TT_STREAMS.setdefault(tt, []).extend(st)
         return {'id': mid, 'type': 'movie', 'name': x.get('title') or x.get('name'), 'poster': kfx_img(x.get('poster_path')),
-                'releaseInfo': str(x.get('release_date') or '')[:4]}
+                'releaseInfo': str(x.get('release_date') or '')[:4], '_tt': tt}
 
     @safe
     def series(x):
@@ -250,7 +272,7 @@ def konflix():
             'background': kfx_img(d.get('backdrop_path') or d.get('poster_path')), 'description': d.get('overview') or '',
             'releaseInfo': str(d.get('first_air_date') or d.get('release_date') or '')[:4], 'genres': genres(d), 'videos': videos}})
         return {'id': sid, 'type': 'series', 'name': x.get('name') or x.get('title'), 'poster': kfx_img(x.get('poster_path')),
-                'releaseInfo': str(x.get('first_air_date') or '')[:4]}
+                'releaseInfo': str(x.get('first_air_date') or '')[:4], '_tt': tt}
 
     for cid, name, path, key, fn, type_ in [
             ('kfx-pop-film', 'Konflix · Popüler Filmler', '/movies/byrating/test?page=1', 'data', movie, 'movie'),
@@ -369,14 +391,14 @@ def diziyou():
             'id': sid, 'type': 'series', 'name': txt(d.find('h1')), 'poster': poster, 'background': poster,
             'releaseInfo': year, 'imdb_id': tt,
             'description': description, 'genres': [txt(g) for g in d.select('div.genres a')], 'videos': videos}})
-        return sid
+        return sid, tt
 
     done = {}
     for url in all_series:   # sırayla: bölüm bütçesi önce son bölümler satırına harcanır
         done[url] = series(url)
     print('  kalan bölüm bütçesi:', budget[0])
     for cid, name, items in lists:
-        catalog('series', 'pd-' + cid, name, [{'id': done[h], 'type': 'series', 'name': n, 'poster': p}
+        catalog('series', 'pd-' + cid, name, [{'id': done[h][0], 'type': 'series', 'name': n, 'poster': p, '_tt': done[h][1]}
                                               for h, n, p in items if done.get(h)])
 
 
@@ -385,7 +407,7 @@ def diziyou_kayitli():
     IMDb eşleşmesi yapılır; DiziYou'ya hiç gidilmez. Yeni bölümler yalnızca siteye erişilebilen yerde eklenir."""
     print('DiziYou (kayıtlı dosyalardan)')
     d = os.path.join(OUT, 'meta', 'series')
-    n = 0
+    n, tts = 0, {}
     for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
         if not f.startswith('pddzy-'):
             continue
@@ -394,6 +416,7 @@ def diziyou_kayitli():
         except Exception:
             continue
         tt = meta.get('imdb_id') or find_tt('series', [meta.get('name')], meta.get('releaseInfo') or '')
+        tts[meta.get('id')] = tt
         for v in meta.get('videos') or []:
             try:
                 st = json.load(open(os.path.join(OUT, 'stream', 'series', v['id'] + '.json'), encoding='utf-8'))['streams']
@@ -405,8 +428,16 @@ def diziyou_kayitli():
     # Kataloglar (son bölümler vb.) manifest'te kalsın.
     for cid, name in [('dzy-son-bolumler', 'DiziYou · Son Bölümler'), ('dzy-son-eklenen', 'DiziYou · Son Eklenen Diziler'),
                       ('dzy-efsane', 'DiziYou · Efsane Diziler')]:
-        if exists('catalog/series/pd-%s.json' % cid):
-            CATALOGS.append({'type': 'series', 'id': 'pd-' + cid, 'name': name})
+        p = os.path.join(OUT, 'catalog', 'series', 'pd-%s.json' % cid)
+        try:
+            metas = json.load(open(p, encoding='utf-8'))['metas']
+        except Exception:
+            continue
+        base = [dict(m, id=m.get('perde_id') or m['id']) for m in metas]
+        for m in base:
+            m.pop('perde_id', None)
+            m['_tt'] = tts.get(m['id'], '')
+        catalog('series', 'pd-' + cid, name, base)
 
 
 # ---------------- Canlı TV ----------------

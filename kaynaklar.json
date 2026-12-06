@@ -8,7 +8,7 @@
   "powersinema": {
     "list": "https://raw.githubusercontent.com/GitLatte/patr0n/site/lists/power-sinema.m3u"
   },
-  "guncelleme": "2026-12-06 17:02 UTC",
+  "guncelleme": "2026-12-06 17:07 UTC",
   "canlitv": {
     "olu": [
       "http://1.rtmp.org/tv217/yayin.stream/playlist.m3u8",
@@ -54,6 +54,7 @@
       "https://live.artidijitalmedya.com/artidijital_kanal3/kanal3/playlist.m3u8",
       "https://media.finest.tv/hls/live.m3u8",
       "https://mn-nl.mncdn.com/blutv_beyaztv2/live.m3u8",
+      "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv_1080p.m3u8",
       "https://tbn02a.ltnschedule.com/hls/nx21i.m3u8",
       "https://tele1-live.ercdn.net/tele1/tele1.m3u8",
       "https://turkmedya-live.ercdn.net/tv24/tv24.m3u8",

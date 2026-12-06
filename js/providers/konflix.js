@@ -30,6 +30,7 @@
     { id: 'kfx-yeni-dizi', type: 'series', name: 'Son Eklenen Diziler', path: '/series/recentscontent/test', key: 'recents' }
   ];
 
+  var STATIC = { 'kfx-yeni-dizi': 'series/pd-kfx-yeni-dizi', 'kfx-pop-dizi': 'series/pd-kfx-pop-dizi', 'kfx-pop-film': 'movie/pd-kfx-pop-film' };
   function catalog(type, id, search) {
     if (id === 'kfx-ara-film' || id === 'kfx-ara-dizi') {
       if (!search) return Promise.resolve([]);
@@ -40,7 +41,17 @@
     }
     var c = CATS.filter(function (c) { return c.id === id; })[0];
     if (!c) return Promise.resolve([]);
-    return get(c.path).then(function (r) { return (r[c.key] || []).map(function (x) { return card(x, c.type); }); });
+    var api = function () { return get(c.path).then(function (r) { return (r[c.key] || []).map(function (x) { return card(x, c.type); }); }); };
+    // Konflix'in liste cevapları çok büyük (30 dizi = 1,2 MB) ve TV'de dakikalarca sürüyor.
+    // GitHub'daki görev 6 saatte bir küçük bir kopyasını hazırlıyor (Stremio eklentisi); önce onu kullan.
+    if (!STATIC[id]) return api();
+    return A.getJSON('https://recepdanis.github.io/perde/stremio/catalog/' + STATIC[id] + '.json?t=' + Math.floor(Date.now() / 3600000), 10000)
+      .then(function (r) {
+        var l = ((r && r.metas) || []).map(function (m) {
+          return { id: m.id.replace(/^pdkfxs/, 'kfx:s:').replace(/^pdkfxm/, 'kfx:m:'), type: c.type, name: m.name, poster: m.poster, releaseInfo: m.releaseInfo };
+        });
+        return l.length ? l : api();
+      }, api);
   }
 
   function genres(d) { return (d.genres || []).map(function (g) { return g.name; }).filter(Boolean); }

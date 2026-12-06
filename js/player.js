@@ -116,6 +116,19 @@
       (hasH ? (A.cfg.proxy ? ' · proxy' : ' · ⚠ başlık gerekli, proxy yok') : '') + (isHls ? ' · HLS' : '');
     msg('Yükleniyor…');
     setupSubs(s.subtitles);
+    // Vidmody (vixolity) tarayıcıya izin vermiyor (CORS): hls.js boşuna denenmez, doğrudan TV oynatıcısı.
+    // TV oynatıcısı bu listeleri açarken sayfa 10-20 sn donuyor; önce uyarı ekrana çizilsin, sonra başlasın.
+    var vix = /vixolity\.com/i.test(url);
+    if (vix) {
+      msg('Video hazırlanıyor…<br><small>Bu kaynakta TV 10-20 saniye donabilir, lütfen bekleyin.</small>');
+      var tok = cur;
+      setTimeout(function () {
+        if (cur !== tok || !open) return;
+        video.src = url;
+        var p2 = video.play(); if (p2 && p2.catch) p2.catch(function () {});
+      }, 150);
+      return;
+    }
     if (isHls && !useNative && window.Hls && window.Hls.isSupported()) {
       hls = new window.Hls({ maxBufferLength: 30, enableWorker: true });
       hls.on(window.Hls.Events.ERROR, function (ev, d) {
@@ -167,6 +180,7 @@
   video.addEventListener('playing', function () { msg(''); showOsd(); });
   video.addEventListener('waiting', function () { msg('Arabelleğe alınıyor…'); });
   video.addEventListener('error', function () {
+    if (!open || !video.getAttribute('src')) return; // kapatılmış ya da boşaltılmış oynatıcıdan gelen eski hata
     var e = video.error; fail('Medya hatası' + (e ? ' (kod ' + e.code + ')' : ''));
   });
   video.addEventListener('timeupdate', function () {

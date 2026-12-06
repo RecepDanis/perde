@@ -24,7 +24,7 @@ jobs:
           python tools/stremio_yap.py
       - name: Değiştiyse kaydet
         run: |
-          git add -A kaynaklar.json stremio
+          git add -A kaynaklar.json stremio tools/eslesme.json
           if ! git diff --cached --quiet; then
             git config user.name "perde-bot"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -7,7 +7,7 @@ import json, os, re, ssl, sys, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, 'stremio')
+OUT = os.environ.get('STREMIO_OUT') or os.path.join(ROOT, 'stremio')
 SRC = json.load(open(os.path.join(ROOT, 'kaynaklar.json'), encoding='utf-8'))
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36'
 ctx = ssl.create_default_context(); ctx.check_hostname = False; ctx.verify_mode = ssl.CERT_NONE
@@ -57,6 +57,52 @@ def safe(fn):
 
 CATALOGS = []          # manifest'e girecek kataloglar
 TT_STREAMS = {}        # tt -> [stream]  (Stremio'nun kendi film sayfalarında da çıkar)
+TT_EP = {}             # 'tt:sezon:bölüm' -> [stream]  (Stremio'nun kendi dizi sayfalarında ve aramasında çıkar)
+
+# Ad + yıl -> IMDb numarası eşleşmeleri; bir kez bulunan tekrar aranmaz.
+ESLESME_F = os.path.join(ROOT, 'tools', 'eslesme.json')
+try:
+    ESLESME = json.load(open(ESLESME_F, encoding='utf-8'))
+except Exception:
+    ESLESME = {}
+
+
+def norm(s):
+    return re.sub(r'[\W_]+', '', (s or '').lower())
+
+
+def find_tt(type_, names, year):
+    names = [n for n in dict.fromkeys(n.strip() for n in names if n and n.strip())]
+    if not names:
+        return ''
+    key = '%s|%s|%s' % (type_, names[0], year or '')
+    if key in ESLESME:
+        return ESLESME[key]
+    tt = ''
+    for n in names:
+        try:
+            metas = get_json('https://v3-cinemeta.strem.io/catalog/%s/top/search=%s.json' % (type_, urllib.parse.quote(n)), 20).get('metas') or []
+        except Exception:
+            return ''  # ağ hatası: kaydetme, sonra yeniden dene
+        for m in metas:
+            if norm(m.get('name')) != norm(n):
+                continue
+            y = re.match(r'\d{4}', str(m.get('releaseInfo') or ''))
+            if year and y and abs(int(y.group(0)) - int(year)) > 1:
+                continue
+            tt = m.get('imdb_id') or m.get('id') or ''
+            if tt.startswith('tt'):
+                break
+            tt = ''
+        if tt:
+            break
+    ESLESME[key] = tt
+    return tt
+
+
+def add_ep(tt, season, episode, streams):
+    if tt and season is not None and episode is not None and streams:
+        TT_EP.setdefault('%s:%s:%s' % (tt, season, episode), []).extend(streams)
 
 
 def catalog(type_, cid, name, metas):
@@ -170,10 +216,11 @@ def konflix():
             'releaseInfo': str(d.get('release_date') or '')[:4], 'genres': genres(d),
             'runtime': '%s dk' % d['runtime'] if d.get('runtime') else ''}})
         write('stream/movie/%s.json' % mid, {'streams': st})
-        for s in st:
-            tt = re.search(r'/vs/(tt\d+)', s['url'])
-            if tt:
-                TT_STREAMS.setdefault(tt.group(1), []).append(s)
+        tt = next((m.group(1) for m in (re.search(r'/vs/(tt\d+)', x['url']) for x in st) if m), '')
+        if not tt:
+            tt = d.get('imdb_external_id') if str(d.get('imdb_external_id') or '').startswith('tt') else                 find_tt('movie', [d.get('original_title'), d.get('title'), d.get('name')], str(d.get('release_date') or '')[:4])
+        if tt:
+            TT_STREAMS.setdefault(tt, []).extend(st)
         return {'id': mid, 'type': 'movie', 'name': x.get('title') or x.get('name'), 'poster': kfx_img(x.get('poster_path')),
                 'releaseInfo': str(x.get('release_date') or '')[:4]}
 
@@ -181,6 +228,7 @@ def konflix():
     def series(x):
         d = get_json('%s/series/show/%s/test' % (api, x['id']))
         sid = 'pdkfxs%s' % x['id']
+        tt = d.get('imdb_external_id') if str(d.get('imdb_external_id') or '').startswith('tt') else             find_tt('series', [d.get('original_name'), d.get('name')], str(d.get('first_air_date') or '')[:4])
         videos = []
         for s in d.get('seasons') or []:
             for e in s.get('episodes') or []:
@@ -190,6 +238,7 @@ def konflix():
                 n, sn = e.get('episode_number'), s.get('season_number')
                 vid = '%s-%s-%s' % (sid, sn, n)
                 write('stream/series/%s.json' % vid, {'streams': st})
+                add_ep(tt, sn, n, st)
                 nm = e.get('name') or ''
                 videos.append({'id': vid, 'season': sn, 'episode': n, 'thumbnail': kfx_img(e.get('still_path')),
                                'title': nm if nm and not re.match(r'^\d+\. Sezon \d+\. Bölüm$', nm) else '%s. Bölüm' % n,
@@ -302,6 +351,18 @@ def diziyou():
             if st:
                 write('stream/series/%s.json' % vid, {'streams': st})
         videos = [v for v in videos if exists('stream/series/%s.json' % v['id'])]
+        year = ''
+        for sp in d.select('span.dizimeta'):
+            if 'Yapım Yılı' in txt(sp):
+                m = re.search(r'\d{4}', str(sp.next_sibling or ''))
+                year = m.group(0) if m else ''
+        tt = find_tt('series', [txt(d.find('h1'))], year)
+        for v in videos:
+            try:
+                st = json.load(open(os.path.join(OUT, 'stream', 'series', v['id'] + '.json'), encoding='utf-8'))['streams']
+            except Exception:
+                continue
+            add_ep(tt, v['season'], v['episode'], st)
         if not videos:
             return None
         write('meta/series/%s.json' % sid, {'meta': {
@@ -370,6 +431,13 @@ def main():
         except Exception as e:
             print(name, 'üretilemedi:', e)
     print('tt yayın dosyası:', len(TT_STREAMS))
+    print('tt bölüm dosyası:', len(TT_EP))
+    for k, st in TT_EP.items():
+        if os.name == 'nt':
+            break  # Windows dosya adında ':' kabul etmez; bu dosyaları GitHub'daki görev (Linux) yazar
+        write('stream/series/%s.json' % k, {'streams': list({x['url']: x for x in st}.values())})
+    with open(ESLESME_F, 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(ESLESME, f, ensure_ascii=False, indent=0, sort_keys=True)
     for tt, st in TT_STREAMS.items():
         uniq = list({s['url']: s for s in st}.values())
         write('stream/movie/%s.json' % tt, {'streams': uniq})

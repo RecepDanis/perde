@@ -8,7 +8,7 @@
   "powersinema": {
     "list": "https://raw.githubusercontent.com/GitLatte/patr0n/site/lists/power-sinema.m3u"
   },
-  "guncelleme": "2026-12-11 15:18 UTC",
+  "guncelleme": "2026-12-12 09:43 UTC",
   "canlitv": {
     "olu": [
       "http://1.rtmp.org/tv217/yayin.stream/playlist.m3u8",
@@ -29,7 +29,6 @@
       "http://playhdnewjj.xyz:8080/recc121412/KVqfhtdJ2nQ7/174",
       "http://stream.taksimbilisim.com:1935/tv41/bant1/TV41.m3u8",
       "https://59cba4d34b678.streamlock.net/canlitv/hunattv/playlist.m3u8",
-      "https://603c568fccdf5.streamlock.net/live/dhaweb1_C5efC/playlist.m3u8",
       "https://aegis-cloudfront-1.tubi.video/6d6d0f24-8445-4b4c-bdf6-44f9e38beaa4/playlist.m3u8",
       "https://andro.mangeinde4.lat/checklist/androstreamlivees2.m3u8",
       "https://api-tv3.yayin.com.tr/postatv/postatv/playlist.m3u8",
@@ -53,9 +52,6 @@
       "https://gzttv-live.lg.mncdn.com/gzttv/gzttv/playlist.m3u8",
       "https://kanal7.blutv.com/blutv_kanal7_live/live.m3u8",
       "https://live.artidijitalmedya.com/artidijital_kanal3/kanal3/playlist.m3u8",
-      "https://media.finest.tv/hls/live.m3u8",
-      "https://rmtftbjlne.turknet.ercdn.net/bpeytmnqyp/showtv/showtv_1080p.m3u8",
-      "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv_1080p.m3u8",
       "https://tbn02a.ltnschedule.com/hls/nx21i.m3u8",
       "https://turkmedya-live.ercdn.net/tv24/tv24.m3u8",
       "https://turkmedya-live.ercdn.net/tv360/tv360.m3u8",

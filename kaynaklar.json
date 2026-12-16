@@ -8,7 +8,7 @@
   "powersinema": {
     "list": "https://raw.githubusercontent.com/GitLatte/patr0n/site/lists/power-sinema.m3u"
   },
-  "guncelleme": "2026-12-15 14:03 UTC",
+  "guncelleme": "2026-12-16 08:40 UTC",
   "canlitv": {
     "olu": [
       "http://1.rtmp.org/tv217/yayin.stream/playlist.m3u8",
@@ -27,10 +27,11 @@
       "http://88.212.7.14/live/bbc_first/index.m3u8",
       "http://broadcasttr.com:1935/naturaltv/bant1/playlist.m3u8",
       "http://edge01.cdn.omxx.net/live/ar/ae/osn/discovery_idx/index.m3u8",
+      "http://edge01.cdn.omxx.net/live/ar/ae/osn/yahala/index.m3u8",
+      "http://edge01.cdn.omxx.net/live/ar/ae/osn/yahala_bil_arabi/index.m3u8",
       "http://playhdnewjj.xyz:8080/recc121412/KVqfhtdJ2nQ7/174",
       "http://stream.taksimbilisim.com:1935/tv41/bant1/TV41.m3u8",
       "https://59cba4d34b678.streamlock.net/canlitv/hunattv/playlist.m3u8",
-      "https://603c568fccdf5.streamlock.net/live/dhaweb1_C5efC/playlist.m3u8",
       "https://aegis-cloudfront-1.tubi.video/6d6d0f24-8445-4b4c-bdf6-44f9e38beaa4/playlist.m3u8",
       "https://andro.mangeinde4.lat/checklist/androstreamlivees2.m3u8",
       "https://api-tv3.yayin.com.tr/postatv/postatv/playlist.m3u8",

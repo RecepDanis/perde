@@ -8,7 +8,7 @@
   "powersinema": {
     "list": "https://raw.githubusercontent.com/GitLatte/patr0n/site/lists/power-sinema.m3u"
   },
-  "guncelleme": "2026-12-20 12:29 UTC",
+  "guncelleme": "2026-12-20 21:43 UTC",
   "canlitv": {
     "olu": [
       "http://1.rtmp.org/tv217/yayin.stream/playlist.m3u8",
@@ -28,10 +28,12 @@
       "http://edge01.cdn.omxx.net/live/tr/tr/unit/beIN_Sports_1/index.m3u8",
       "http://edge01.cdn.omxx.net/live/tr/tr/unit/beIN_Sports_2/index.m3u8",
       "http://edge01.cdn.omxx.net/live/tr/tr/unit/beIN_Sports_3/index.m3u8",
+      "http://edge01.cdn.omxx.net/live/tr/tr/unit/beIN_Sports_4/index.m3u8",
       "https://603c568fccdf5.streamlock.net/live/dhaweb1_C5efC/playlist.m3u8",
       "https://andro.mangeinde4.lat/checklist/androstreamlivees2.m3u8",
-      "https://eustr73.mediatriple.net/videoonlylive/mtikoimxnztxlive/broadcast_5e3bf95a47e07.smil/playlist.m3u8",
+      "https://b01c02nl.mediatriple.net/videoonlylive/mtisvwurbfcyslive/broadcast_58d915bd40efc.smil/playlist.m3u8",
       "https://media.finest.tv/hls/live.m3u8",
+      "https://tele1-live.ercdn.net/tele1/tele1.m3u8",
       "https://yayin1.canlitv.fun/live/kibrisadatv.stream/playlist.m3u8"
     ]
   }

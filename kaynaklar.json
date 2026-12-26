@@ -8,17 +8,17 @@
   "powersinema": {
     "list": "https://raw.githubusercontent.com/GitLatte/patr0n/site/lists/power-sinema.m3u"
   },
-  "guncelleme": "2026-12-24 23:01 UTC",
+  "guncelleme": "2026-12-26 06:04 UTC",
   "canlitv": {
     "olu": [
       "http://1.rtmp.org/tv217/yayin.stream/playlist.m3u8",
       "http://139.162.182.79/live/test/index.m3u8",
       "http://176.65.153.40:6002/play/a013/index.m3u8",
       "http://185.118.50.218/cbc/video.m3u8",
-      "http://190.93.224.42/KANAL-D-DRAMA/index.m3u8",
       "http://212.42.111.152:8080/hls/manas.m3u8",
       "http://213.91.179.28:8000/play/a0bw",
       "http://31.148.48.15/RTG_HD/index.m3u8",
+      "http://38.250.174.39:8199/play/a03r/index.m3u8",
       "http://54.36.110.140/live3/live3.m3u8",
       "http://62.60.207.173:8080/hls/thaqalayn/index.m3u8",
       "http://85.117.61.84/cnnturk/index.m3u8",
@@ -26,6 +26,7 @@
       "http://edge02.cdn.omxx.net/live/ar/ae/osn/discovery_idx/index.m3u8",
       "http://edge02.cdn.omxx.net/live/ar/ae/osn/yahala/index.m3u8",
       "http://edge02.cdn.omxx.net/live/ar/ae/osn/yahala_bil_arabi/index.m3u8",
+      "http://edge02.cdn.omxx.net/live/tr/tr/unit/baby_tv/index.m3u8",
       "http://edge02.cdn.omxx.net/live/tr/tr/unit/beIN_Sports_1/index.m3u8",
       "http://edge02.cdn.omxx.net/live/tr/tr/unit/beIN_Sports_2/index.m3u8",
       "http://edge02.cdn.omxx.net/live/tr/tr/unit/beIN_Sports_3/index.m3u8",
@@ -36,6 +37,7 @@
       "https://edge.taksimbilisim.com/birtv/bant1/playlist.m3u8",
       "https://edge.taksimbilisim.com/gtv/bant1/playlist.m3u8",
       "https://media.finest.tv/hls/live.m3u8",
+      "https://mumbai-edge.smartplaytv.in/LoveNature/index.m3u8",
       "https://yayin1.canlitv.fun/live/kibrisadatv.stream/playlist.m3u8"
     ]
   }

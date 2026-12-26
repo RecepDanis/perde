@@ -8,7 +8,7 @@
   "powersinema": {
     "list": "https://raw.githubusercontent.com/GitLatte/patr0n/site/lists/power-sinema.m3u"
   },
-  "guncelleme": "2026-12-26 13:17 UTC",
+  "guncelleme": "2026-12-26 21:57 UTC",
   "canlitv": {
     "olu": [
       "http://1.rtmp.org/tv217/yayin.stream/playlist.m3u8",
@@ -37,8 +37,8 @@
       "https://b01c02nl.mediatriple.net/videoonlylive/mtisvwurbfcyslive/broadcast_58d915bd40efc.smil/playlist.m3u8",
       "https://edge.taksimbilisim.com/birtv/bant1/playlist.m3u8",
       "https://edge.taksimbilisim.com/gtv/bant1/playlist.m3u8",
-      "https://edge.taksimbilisim.com/manisaetv/bant1/playlist.m3u8",
       "https://media.finest.tv/hls/live.m3u8",
+      "https://patitv.radyotelekomtv.com:3958/live/patitvlive.m3u8",
       "https://yayin1.canlitv.fun/live/kibrisadatv.stream/playlist.m3u8"
     ]
   }

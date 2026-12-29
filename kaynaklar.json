@@ -8,7 +8,7 @@
   "powersinema": {
     "list": "https://raw.githubusercontent.com/GitLatte/patr0n/site/lists/power-sinema.m3u"
   },
-  "guncelleme": "2026-12-28 06:49 UTC",
+  "guncelleme": "2026-12-29 07:18 UTC",
   "canlitv": {
     "olu": [
       "http://1.rtmp.org/tv217/yayin.stream/playlist.m3u8",
@@ -23,12 +23,13 @@
       "http://62.60.207.173:8080/hls/thaqalayn/index.m3u8",
       "http://85.117.61.84/cnnturk/index.m3u8",
       "http://88.212.7.14/live/bbc_first/index.m3u8",
-      "https://603c568fccdf5.streamlock.net/live/dhaweb1_C5efC/playlist.m3u8",
       "https://andro.mangeinde4.lat/checklist/androstreamlivees2.m3u8",
       "https://b01c02nl.mediatriple.net/videoonlylive/mtisvwurbfcyslive/broadcast_58d915bd40efc.smil/playlist.m3u8",
       "https://edge.taksimbilisim.com/birtv/bant1/playlist.m3u8",
       "https://edge.taksimbilisim.com/gtv/bant1/playlist.m3u8",
+      "https://jmp2.uk/plu-66df8a29b25d2b0008fc5fe0.m3u8",
       "https://media.finest.tv/hls/live.m3u8",
+      "https://tele1-live.ercdn.net/tele1/tele1.m3u8",
       "https://vavoo.alwaysdata.net/resolver.php?url=https%3A%2F%2Fvavoo.to%2Fvavoo-iptv%2Fplay%2F207886293750ec015d3e85",
       "https://yayin1.canlitv.fun/live/kibrisadatv.stream/playlist.m3u8"
     ]
